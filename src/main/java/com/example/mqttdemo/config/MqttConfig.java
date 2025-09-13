@@ -27,10 +27,10 @@ public class MqttConfig {
     private String topic;
 
     @Bean
-    public MqttClient mqttClient(MqttListenerService listener) throws MqttException {
+    public MqttClient mqttClient() throws MqttException {
         MqttClient client = new MqttClient(broker, clientId);
         MqttConnectOptions options = new MqttConnectOptions();
-        client.setCallback(listener);
+       // client.setCallback(listener);
         options.setCleanSession(true);
         options.setUserName(username);
         options.setPassword(password.toCharArray());
