@@ -1,5 +1,6 @@
 server:
   port: 5858
+  address: 0.0.0.0
 spring:
   application:
     name: mqtt-demo
@@ -9,12 +10,21 @@ spring:
             enabled: true
 mqtt:
   broker: tcp://${MQTT_BROKER:localhost}:1883
-  topic: demo/telemetry
-  username: admin
-  password: "Vast314&Star159$"
+  topic: v1/devices/me/telemetry
+  username: VastStar
+  password: Vast314&Star159$
   clientId: springboot-producer
 
 thingsboard:
   broker: tcp://${THINGSBOARD_BROKER:localhost}:1884
-  accessToken: 252d9b6t3ous1c96e01u
+  accessToken: 32ys1zg6b5husk8hzb2e
   topic: v1/devices/me/telemetry
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  prometheus:
+    metrics:
+      export:
+        enabled: true

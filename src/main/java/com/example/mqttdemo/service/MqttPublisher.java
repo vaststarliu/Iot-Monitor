@@ -2,6 +2,7 @@ package com.example.mqttdemo.service;
 
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -9,6 +10,20 @@ import java.util.Random;
 
 @Service
 public class MqttPublisher {
+    @Value("${mqtt.broker}")
+    private String broker;
+
+    @Value("${mqtt.clientId}")
+    private String clientId;
+
+    @Value("${mqtt.username}")
+    private String username;
+
+    @Value("${mqtt.password}")
+    private String password;
+
+    @Value("${mqtt.topic}")
+    private String topic;
 
     private final MqttClient mqttClient;
     private final Random random = new Random();
@@ -24,7 +39,7 @@ public class MqttPublisher {
             String payload = String.format("{\"temperature\": %.2f}", temp);
             MqttMessage message = new MqttMessage(payload.getBytes());
             message.setQos(1);
-            mqttClient.publish("demo/telemetry", message);
+            mqttClient.publish(topic, message);
             System.out.println("Published: " + payload);
         } catch (Exception e) {
             e.printStackTrace();
