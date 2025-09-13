@@ -9,10 +9,10 @@ spring:
           prometheus:
             enabled: true
 mqtt:
-  broker: tcp://${MQTT_BROKER:localhost}:1883
+  broker: tcp://${MQTT_BROKER:localhost}:1885
   topic: v1/devices/me/telemetry
-  username: VastStar
-  password: Vast314&Star159$
+  username: admin
+  password: Public
   clientId: springboot-producer
 
 thingsboard:

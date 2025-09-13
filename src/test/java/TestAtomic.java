@@ -1,0 +1,22 @@
+import org.junit.Test;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * @ProjectName: iot-monitor
+ * @Package: PACKAGE_NAME
+ * @ClassName: TestAtomic
+ * @Author: LXC
+ * @Description: 原子类测试
+ * @Date: 2025/9/13 17:18
+ */
+public class TestAtomic {
+
+    private final AtomicInteger temperature = new AtomicInteger(10);
+
+
+    @Test
+    public void testAtomicFuction(){
+        System.out.printf("当前温度为：%d\n",temperature.get());
+    }
+}
