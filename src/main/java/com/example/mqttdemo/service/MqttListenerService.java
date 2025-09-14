@@ -38,7 +38,7 @@ public class MqttListenerService {
     private final String clientId = "springboot-consumer";
     private final String topic = "v1/devices/me/telemetry";
     private final String username = "admin";
-    private final String password = "Vast314&Star159$";
+    private final String password = "public";
 
     public MqttListenerService(MeterRegistry meterRegistry) {
         this.meterRegistry = meterRegistry;
