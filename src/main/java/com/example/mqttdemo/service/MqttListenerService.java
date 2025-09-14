@@ -1,12 +1,11 @@
 package com.example.mqttdemo.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.eclipse.paho.client.mqttv3.*;
+import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -25,90 +24,94 @@ import java.util.concurrent.atomic.AtomicReference;
 @Service
 public class MqttListenerService {
     private static final Logger log = LoggerFactory.getLogger(MqttListenerService.class);
-    private static final ObjectMapper objectMapper = new ObjectMapper();
-
-    // 保存温度的 AtomicReference（Prometheus 会绑定这个对象）
-    private final AtomicReference<Double> temperature = new AtomicReference<>(0.0);
-
-    private final MeterRegistry meterRegistry;
-    private MqttClient client;
 
     // MQTT 配置
-    private final String brokerUrl = "tcp://localhost:1885"; // 对应 emqx 的 1885 端口
-    private final String clientId = "springboot-consumer";
-    private final String topic = "v1/devices/me/telemetry";
-    private final String username = "admin";
-    private final String password = "public";
+    private static final String MQTT_BROKER = "tcp://localhost:1885";
+    private static final String MQTT_CLIENT_ID = "springboot-consumer";
+    private static final String MQTT_TOPIC = "v1/devices/me/telemetry";
+    private static final String MQTT_USERNAME = "admin";
+    private static final String MQTT_PASSWORD = "publc";
+
+    private MqttClient client;
+
+    // 保存温度值的引用
+    private final AtomicReference<Double> temperature = new AtomicReference<>(0.0);
 
     public MqttListenerService(MeterRegistry meterRegistry) {
-        this.meterRegistry = meterRegistry;
-
-        // 注册 Prometheus Gauge，并绑定 temperature 引用
-        Gauge.builder("device_temperature_celsius", temperature,
-                        ref -> ref.get() == null ? 0.0 : ref.get())
-                .description("Device temperature in Celsius")
+        // 注册 Micrometer Gauge，绑定到 temperature
+        Gauge.builder("device_temperature_celsius", temperature, AtomicReference::get)
+                .description("Temperature reported from MQTT device")
                 .register(meterRegistry);
+        log.info("Micrometer Gauge device_temperature_celsius 已注册");
     }
 
     @PostConstruct
-    public void connectAndSubscribe() {
+    public void init() {
         try {
-            client = new MqttClient(brokerUrl, clientId, null);
+            client = new MqttClient(MQTT_BROKER, MQTT_CLIENT_ID, new MemoryPersistence());
             MqttConnectOptions options = new MqttConnectOptions();
-            options.setCleanSession(true);
-            options.setUserName(username);
-            options.setPassword(password.toCharArray());
+            options.setUserName(MQTT_USERNAME);
+            options.setPassword(MQTT_PASSWORD.toCharArray());
             options.setAutomaticReconnect(true);
-            options.setConnectionTimeout(10);
+            options.setCleanSession(true);
 
             client.setCallback(new MqttCallback() {
                 @Override
                 public void connectionLost(Throwable cause) {
-                    log.error("MQTT connection lost: {}", cause.getMessage());
+                    log.error("MQTT connection lost", cause);
                 }
 
                 @Override
                 public void messageArrived(String topic, MqttMessage message) {
-                    String payload = new String(message.getPayload(), StandardCharsets.UTF_8);
-                    log.info("Received message, topic={}, payload={}", topic, payload);
-
                     try {
-                        JsonNode jsonNode = objectMapper.readTree(payload);
-                        if (jsonNode.has("temperature")) {
-                            double value = jsonNode.get("temperature").asDouble();
-                            // 更新 AtomicReference
-                            temperature.set(value);
-                            log.info("Updated temperature gauge: {}", value);
-                        }
+                        String payload = new String(message.getPayload(), StandardCharsets.UTF_8);
+                        log.info("收到消息: topic={}, payload={}", topic, payload);
+
+                        double value = extractTemperature(payload);
+                        temperature.set(value); // ✅ 更新 Micrometer Gauge
+                        log.info("更新指标 device_temperature_celsius = {}", value);
                     } catch (Exception e) {
-                        log.error("Failed to parse MQTT message payload", e);
+                        log.error("处理 MQTT 消息异常", e);
                     }
                 }
 
                 @Override
                 public void deliveryComplete(IMqttDeliveryToken token) {
-                    // 不需要实现（仅订阅）
+                    // 本服务是订阅者，不需要处理
                 }
             });
 
             client.connect(options);
-            client.subscribe(topic);
-            log.info("MQTT connected and subscribed to topic {}", topic);
+            client.subscribe(MQTT_TOPIC);
+            log.info("MQTT 连接成功并订阅主题: {}", MQTT_TOPIC);
 
         } catch (Exception e) {
-            log.error("Failed to connect/subscribe MQTT: {}", e.getMessage(), e);
+            log.error("MQTT 初始化失败", e);
         }
     }
 
     @PreDestroy
-    public void disconnect() {
+    public void shutdown() {
         try {
             if (client != null && client.isConnected()) {
                 client.disconnect();
                 client.close();
             }
-        } catch (MqttException e) {
-            log.error("Error disconnecting MQTT client", e);
+        } catch (Exception e) {
+            log.error("MQTT 关闭异常", e);
+        }
+    }
+
+    /**
+     * 简单 JSON 解析 {"temperature":25.6}
+     */
+    private double extractTemperature(String payload) {
+        try {
+            String valueStr = payload.replaceAll("[^0-9.]", "");
+            return Double.parseDouble(valueStr);
+        } catch (Exception e) {
+            log.error("解析温度失败: {}", payload, e);
+            return 0.0;
         }
     }
 }

@@ -12,12 +12,12 @@ mqtt:
   broker: tcp://${MQTT_BROKER:localhost}:1885
   topic: v1/devices/me/telemetry
   username: admin
-  password: Public
+  password: public
   clientId: springboot-producer
 
 thingsboard:
   broker: tcp://${THINGSBOARD_BROKER:localhost}:1884
-  accessToken: 32ys1zg6b5husk8hzb2e
+  accessToken: ra65k9ce2zw37uzta4xr
   topic: v1/devices/me/telemetry
 management:
   endpoints:

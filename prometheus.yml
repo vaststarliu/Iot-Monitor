@@ -2,9 +2,15 @@ global:
   scrape_interval: 5s
 
 scrape_configs:
-  - job_name: 'prometheus'
+  - job_name: 'springboot'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: [ 'host.docker.internal:9090' ]
-      - targets: ['host.docker.internal:5858']
-      - targets: ['host.docker.internal:6969']
+      - targets:
+          - 'host.docker.internal:8080'
+          - 'host.docker.internal:5858'
+          - 'host.docker.internal:6969'
+
+  - job_name: 'prometheus_self'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:9090']
