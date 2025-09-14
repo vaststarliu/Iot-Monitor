@@ -1,23 +1,18 @@
 package com.example.mqttdemo.service;
 
-import com.google.common.util.concurrent.AtomicDouble;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.eclipse.paho.client.mqttv3.*;
-
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-
-import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * @ProjectName: iot-monitor
@@ -30,40 +25,35 @@ import org.springframework.stereotype.Service;
 @Service
 public class MqttListenerService {
     private static final Logger log = LoggerFactory.getLogger(MqttListenerService.class);
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 
-    private final AtomicReference<Double> temperature = new AtomicReference<>(10.34);
+    // 保存温度的 AtomicReference（Prometheus 会绑定这个对象）
+    private final AtomicReference<Double> temperature = new AtomicReference<>(0.0);
+
     private final MeterRegistry meterRegistry;
     private MqttClient client;
 
     // MQTT 配置
-    private final String brokerUrl = "tcp://localhost:1885";
+    private final String brokerUrl = "tcp://localhost:1885"; // 对应 emqx 的 1885 端口
     private final String clientId = "springboot-consumer";
     private final String topic = "v1/devices/me/telemetry";
     private final String username = "admin";
-    private final String password = "Public";
+    private final String password = "Vast314&Star159$";
 
     public MqttListenerService(MeterRegistry meterRegistry) {
         this.meterRegistry = meterRegistry;
 
-        // 注册 Prometheus 指标
-        Gauge.builder("device_temperature_celsius", temperature, ref -> ref.get())
+        // 注册 Prometheus Gauge，并绑定 temperature 引用
+        Gauge.builder("device_temperature_celsius", temperature,
+                        ref -> ref.get() == null ? 0.0 : ref.get())
                 .description("Device temperature in Celsius")
                 .register(meterRegistry);
-
-        log.info("初始化温度 = {}", temperature.get());
-
-        // 定时随机更新温度
-        Executors.newSingleThreadScheduledExecutor().scheduleAtFixedRate(() -> {
-            double newValue = 15 + Math.random() * 10;
-            temperature.set(newValue);
-            log.info("定时温度更新 = {}", newValue);
-        }, 0, 5, TimeUnit.SECONDS);
     }
 
     @PostConstruct
     public void connectAndSubscribe() {
         try {
-            client = new MqttClient(brokerUrl, clientId, new MemoryPersistence());
+            client = new MqttClient(brokerUrl, clientId, null);
             MqttConnectOptions options = new MqttConnectOptions();
             options.setCleanSession(true);
             options.setUserName(username);
@@ -83,19 +73,21 @@ public class MqttListenerService {
                     log.info("Received message, topic={}, payload={}", topic, payload);
 
                     try {
-                        Double value = parseTemperature(payload);
-                        if (value != null) {
+                        JsonNode jsonNode = objectMapper.readTree(payload);
+                        if (jsonNode.has("temperature")) {
+                            double value = jsonNode.get("temperature").asDouble();
+                            // 更新 AtomicReference
                             temperature.set(value);
-                            log.info("Updated temperature gauge from MQTT: {}", value);
+                            log.info("Updated temperature gauge: {}", value);
                         }
                     } catch (Exception e) {
-                        log.error("Failed to parse temperature: {}", e.getMessage(), e);
+                        log.error("Failed to parse MQTT message payload", e);
                     }
                 }
 
                 @Override
                 public void deliveryComplete(IMqttDeliveryToken token) {
-                    // 不需要实现
+                    // 不需要实现（仅订阅）
                 }
             });
 
@@ -114,18 +106,9 @@ public class MqttListenerService {
             if (client != null && client.isConnected()) {
                 client.disconnect();
                 client.close();
-                log.info("MQTT client disconnected");
             }
         } catch (MqttException e) {
             log.error("Error disconnecting MQTT client", e);
         }
-    }
-
-    private Double parseTemperature(String payload) {
-        if (payload.contains("temperature")) {
-            String s = payload.replaceAll("[^0-9.]", "");
-            return Double.parseDouble(s);
-        }
-        return null;
     }
 }
