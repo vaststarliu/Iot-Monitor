@@ -1,5 +1,6 @@
 import org.junit.Test;
 
+import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -18,5 +19,10 @@ public class TestAtomic {
     @Test
     public void testAtomicFuction(){
         System.out.printf("当前温度为：%d\n",temperature.get());
+    }
+
+    @Test
+    public void testCollection(){
+        SynchronousQueue<Object> objects = new SynchronousQueue<>();
     }
 }
