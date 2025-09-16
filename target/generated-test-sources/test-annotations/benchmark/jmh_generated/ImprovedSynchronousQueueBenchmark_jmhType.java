@@ -1,0 +1,4 @@
+package benchmark.jmh_generated;
+public class ImprovedSynchronousQueueBenchmark_jmhType extends ImprovedSynchronousQueueBenchmark_jmhType_B3 {
+}
+

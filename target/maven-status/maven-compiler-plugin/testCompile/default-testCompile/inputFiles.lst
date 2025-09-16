@@ -4,4 +4,8 @@
 /Volumes/WestData/workdata/project/iot-monitor/src/test/java/benchmark/SynchronizQueueBenchmark.java
 /Volumes/WestData/workdata/project/iot-monitor/src/test/java/benchmark/SimpleBenchmark.java
 /Volumes/WestData/workdata/project/iot-monitor/src/test/java/benchmark/TestAtomic.java
+/Volumes/WestData/workdata/project/iot-monitor/src/test/java/benchmark/SynchronizQueueBenchmarkV2.java
+/Volumes/WestData/workdata/project/iot-monitor/src/test/java/benchmark/ImprovedSynchronousQueueBenchmark.java
 /Volumes/WestData/workdata/project/iot-monitor/src/test/java/benchmark/SimpleTestBenchmark.java
+/Volumes/WestData/workdata/project/iot-monitor/src/test/java/benchmark/SynchronizQueueBenchmarkV4.java
+/Volumes/WestData/workdata/project/iot-monitor/src/test/java/benchmark/SynchronizQueueBenchmarkV3.java
