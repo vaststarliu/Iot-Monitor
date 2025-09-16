@@ -1,6 +1,6 @@
 com/example/mqttdemo/config/MetricsConfig.class
 com/example/mqttdemo/config/MqttConfig.class
-com/example/mqttdemo/service/TemperatureMetricService.class
+com/example/mqttdemo/service/MqttListenerService$1.class
 com/example/mqttdemo/service/ThingsBoardPublisher.class
 com/example/mqttdemo/service/MqttListenerService.class
 com/example/mqttdemo/service/MqttPublisher.class

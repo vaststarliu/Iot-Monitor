@@ -1,3 +1,5 @@
+package benchmark;
+
 import org.junit.Test;
 
 import java.util.concurrent.SynchronousQueue;
@@ -6,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * @ProjectName: iot-monitor
  * @Package: PACKAGE_NAME
- * @ClassName: TestAtomic
+ * @ClassName: benchmark.TestAtomic
  * @Author: LXC
  * @Description: 原子类测试
  * @Date: 2025/9/13 17:18

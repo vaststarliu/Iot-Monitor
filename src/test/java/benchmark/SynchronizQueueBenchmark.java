@@ -1,3 +1,5 @@
+package benchmark;
+
 import org.openjdk.jmh.annotations.*;
 
 import java.util.concurrent.SynchronousQueue;
@@ -6,15 +8,18 @@ import java.util.concurrent.TimeUnit;
 /**
  * @ProjectName: iot-monitor
  * @Package: PACKAGE_NAME
- * @ClassName: SynchronousQueueBenchmark
+ * @ClassName: benchmark.SynchronizQueueBenchmark
  * @Author: LXC
  * @Description: 阻塞队列(带锁)基准测试
  * @Date: 2025/9/14 23:39
  */
-@State(Scope.Group)
-@BenchmarkMode(Mode.Throughput) // 以吞吐量为主要指标
+@BenchmarkMode(Mode.Throughput)
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
-public class SynchronousQueueBenchmark {
+@State(Scope.Benchmark)
+@Warmup(iterations = 1, time = 100, timeUnit = TimeUnit.MILLISECONDS)
+@Measurement(iterations = 1, time = 100, timeUnit = TimeUnit.MILLISECONDS)
+@Fork(1)
+public class SynchronizQueueBenchmark {
     private SynchronousQueue<Integer> queue;
 
     @Setup(Level.Iteration)

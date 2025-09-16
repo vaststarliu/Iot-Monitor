@@ -1,7 +1,6 @@
-/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/MqttDemoApplication.java
-/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/config/MetricsConfig.java
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/config/MqttConfig.java
-/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/MqttListenerService.java
-/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/MqttPublisher.java
-/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/TemperatureMetricService.java
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/ThingsBoardPublisher.java
+/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/config/MetricsConfig.java
+/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/MqttListenerService.java
+/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/MqttDemoApplication.java
+/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/MqttPublisher.java

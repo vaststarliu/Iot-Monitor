@@ -35,7 +35,7 @@ public class MqttListenerService {
     private MqttClient client;
 
     // 保存温度值的引用
-    private final AtomicReference<Double> temperature = new AtomicReference<>(0.0);
+    private final AtomicReference<Double> temperature = new AtomicReference<>(21.76);
 
     public MqttListenerService(MeterRegistry meterRegistry) {
         // 注册 Micrometer Gauge，绑定到 temperature
