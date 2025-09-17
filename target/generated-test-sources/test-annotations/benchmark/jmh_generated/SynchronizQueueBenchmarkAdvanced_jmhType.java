@@ -1,0 +1,4 @@
+package benchmark.jmh_generated;
+public class SynchronizQueueBenchmarkAdvanced_jmhType extends SynchronizQueueBenchmarkAdvanced_jmhType_B3 {
+}
+
