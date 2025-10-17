@@ -2,7 +2,7 @@ package benchmark;
 
 import org.openjdk.jmh.annotations.*;
 
-import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -22,13 +22,13 @@ import java.util.concurrent.atomic.AtomicLong;
 @Measurement(iterations = 1, time = 100, timeUnit = TimeUnit.MILLISECONDS)
 @Fork(1)
 public class SynchronizQueueBenchmarkAdvanced {
-    private SynchronousQueue<Integer> queue;
+    private ArrayBlockingQueue<Integer> queue;
     private AtomicInteger counter;
     private AtomicLong operations;
 
     @Setup(Level.Iteration)
     public void setup() {
-        queue = new SynchronousQueue<>();
+        queue = new ArrayBlockingQueue<>(10);
         counter = new AtomicInteger(0);
         operations = new AtomicLong(0);
     }

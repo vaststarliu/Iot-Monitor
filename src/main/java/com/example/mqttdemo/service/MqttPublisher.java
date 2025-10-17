@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Random;
 
+import com.example.mqttdemo.config.Idempotent;
+
 @Service
 public class MqttPublisher {
     @Value("${mqtt.broker}")
@@ -33,6 +35,7 @@ public class MqttPublisher {
     }
 
     @Scheduled(fixedRate = 5000)
+    @Idempotent
     public void publishTelemetry() {
         try {
             double temp = 20 + random.nextDouble() * 10;
