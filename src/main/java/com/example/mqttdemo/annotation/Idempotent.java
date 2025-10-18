@@ -15,4 +15,9 @@ public @interface Idempotent {
      * 过期时间（秒）
      */
     int expireSeconds() default 60;
+    
+    /**
+     * 是否要求在Web请求上下文中
+     */
+    boolean requiresWebContext() default true;
 }

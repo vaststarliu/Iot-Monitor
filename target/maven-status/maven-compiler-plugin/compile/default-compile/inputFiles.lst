@@ -16,3 +16,4 @@
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/ThingsBoardPublisher.java
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/annotation/Idempotent.java
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/MqttDemoApplication.java
+/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/config/HealthCheckConfig.java
