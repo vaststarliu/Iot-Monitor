@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   zookeeper:
     image: bitnami/zookeeper:latest
@@ -12,11 +14,13 @@ services:
       - KAFKA_CFG_PROCESS_ROLES=broker,controller
       - KAFKA_CFG_NODE_ID=1
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
       - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
       - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
       - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
       - ALLOW_PLAINTEXT_LISTENER=yes
+    depends_on:
+      - zookeeper
     ports:
       - "9092:9092"
       - "9093:9093"
@@ -54,18 +58,34 @@ services:
       - SPRING_DATASOURCE_PASSWORD=postgres
       - TB_QUEUE_TYPE=kafka
       - TB_KAFKA_SERVERS=kafka:9092
-      - TB_MQTT_BROKER=tcp://emqx:1883
-      - TB_MQTT_ACCESS_TOKEN=ioilhlmed5t9stssc4fa
       - TB_HTTP_BIND_PORT=8080
       - TB_PROMETHEUS_ENABLED=true
-      - TB_SKIP_INSTALL=true   # 已安装过则跳过
+      - TB_SKIP_INSTALL=true
     depends_on:
       - kafka
       - postgres
-      - emqx
     ports:
-      - "8686:8080"
-      - "9696:9090"
+      - "8686:8080"   # ThingsBoard HTTP API
+      - "9696:9090"   # ThingsBoard Web UI
+      - "1886:1883"   # MQTT plain
+      - "1889:1884"   # MQTT TLS，可选
+
+  tb-gateway:
+    image: thingsboard/tb-gateway:latest
+    container_name: tb-gateway
+    environment:
+      - TB_GATEWAY_HOST=thingsboard
+      - TB_GATEWAY_PORT=9696
+      - MQTT_BROKER_HOST=emqx
+      - MQTT_BROKER_PORT=1883
+      - MQTT_BROKER_CLIENT_ID=tb-gateway
+      - MQTT_BROKER_USERNAME=
+      - MQTT_BROKER_PASSWORD=
+    depends_on:
+      - emqx
+      - thingsboard
+    ports:
+      - "7070:7070"
 
   prometheus:
     image: prom/prometheus:latest

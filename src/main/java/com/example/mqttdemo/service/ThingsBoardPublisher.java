@@ -14,10 +14,10 @@ public class ThingsBoardPublisher {
 
     private final Random random = new Random();
 
-    @Value("${thingsboard.broker}")
+    @Value("${thingsboard.mqtt.broker}")
     private String broker;
 
-    @Value("${thingsboard.accessToken}")
+    @Value("${thingsboard.mqtt.accessToken}")
     private String accessToken;
 
     private MqttClient client;

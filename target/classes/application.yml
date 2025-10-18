@@ -33,20 +33,20 @@ spring:
       timeout: 10000
 
 mqtt:
-  # 重点修改：本地访问 docker 内 EMQX 用 localhost
-  broker: tcp://localhost:1883
+  broker: tcp://localhost:1883   # EMQX 宿主机访问
   topic: v1/devices/me/telemetry
   clientId: springboot-producer
-  username:
-  password:
+  username: admin                      # EMQX 允许匿名访问
+  password: Vast314&Star159$
 
 thingsboard:
-  kafka:
-    bootstrap:
-      servers: localhost:9092
-  broker: tcp://localhost:1883
-  accessToken: 4f2iahje1iuqf49h0jjr
-  topic: v1/devices/me/telemetry
+  mqtt:
+    broker: tcp://thingsboard:1886  # 容器内访问
+    topic: v1/devices/me/telemetry
+    clientId: springboot-producer
+    username: gp2tchcvcmf1nnh83jjc   # 设备 accessToken
+    accessToken: gp2tchcvcmf1nnh83jjc
+    password: ""
 
 management:
   endpoints:
