@@ -43,10 +43,10 @@ mqtt:
 # 如果需要保留直接连接 ThingsBoard 的配置（可选，用于调试）
 thingsboard:
   mqtt:
-    broker: tcp://thingsboard:1883
+    broker: tcp://localhost:1886   # 宿主机访问映射端口
     topic: v1/devices/me/telemetry
     clientId: springboot-producer
-    username: gp2tchcvcmf1nnh83jjc   # 设备 accessToken
+    username: gp2tchcvcmf1nnh83jjc  # 设备 accessToken
     accessToken: gp2tchcvcmf1nnh83jjc
     password: ""
 
