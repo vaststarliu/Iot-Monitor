@@ -32,16 +32,18 @@ spring:
       database: 0
       timeout: 10000
 
+# Spring Boot 发布数据到 EMQX
 mqtt:
-  broker: tcp://localhost:1883   # EMQX 宿主机访问
-  topic: v1/devices/me/telemetry
-  clientId: emqx-client
-  username:                       # EMQX 允许匿名访问
+  broker: tcp://localhost:1883        # EMQX 宿主机访问
+  topic: v1/devices/me/telemetry     # ThingsBoard 兼容 topic
+  clientId: springboot-client
+  username:                           # EMQX 若开启认证可填写
   password:
 
+# 如果需要保留直接连接 ThingsBoard 的配置（可选，用于调试）
 thingsboard:
   mqtt:
-    broker: tcp://thingsboard:1886  # 容器内访问
+    broker: tcp://thingsboard:1883
     topic: v1/devices/me/telemetry
     clientId: springboot-producer
     username: gp2tchcvcmf1nnh83jjc   # 设备 accessToken

@@ -43,12 +43,21 @@ services:
     image: emqx/emqx:5.5.1
     container_name: emqx
     environment:
+      # Dashboard 登录
       - EMQX_DASHBOARD__DEFAULT_USERNAME=admin
       - EMQX_DASHBOARD__DEFAULT_PASSWORD=public
+      # 允许匿名访问
       - EMQX_ALLOW_ANONYMOUS=true
+      # 桥接配置：Spring Boot → EMQX → ThingsBoard
+      - EMQX_BRIDGE__TCP__ADDRESS=thingsboard:1883        # ThingsBoard Broker 地址
+      - EMQX_BRIDGE__TCP__CLIENTID=emqx-bridge            # EMQX 客户端ID
+      - EMQX_BRIDGE__TCP__USERNAME=gp2tchcvcmf1nnh83jjc  # ThingsBoard 设备 accessToken
+      - EMQX_BRIDGE__TCP__PASSWORD=gp2tchcvcmf1nnh83jjc
+      - EMQX_BRIDGE__TCP__TOPIC__1=v1/devices/me/telemetry both 0
     ports:
-      - "1883:1883"
-      - "18083:18083"
+      - "1883:1883"    # MQTT 协议
+      - "18083:18083"  # Dashboard
+    restart: always
 
   thingsboard:
     image: thingsboard/tb-postgres:latest
