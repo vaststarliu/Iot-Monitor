@@ -10,6 +10,7 @@ spring:
       prometheus:
         enabled: true
 
+  # Kafka 配置：EMQX 消息将发送到 Kafka，Spring Boot 可生产/消费 Kafka
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -25,6 +26,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
+  # Redis 配置
   data:
     redis:
       host: localhost
@@ -43,12 +45,21 @@ mqtt:
 # 如果需要保留直接连接 ThingsBoard 的配置（可选，用于调试）
 thingsboard:
   mqtt:
-    broker: tcp://localhost:1886   # 宿主机访问映射端口
+    broker: tcp://localhost:1886      # 宿主机访问映射端口
     topic: v1/devices/me/telemetry
     clientId: springboot-producer
     username: gp2tchcvcmf1nnh83jjc  # 设备 accessToken
     accessToken: gp2tchcvcmf1nnh83jjc
-    password: ""
+    password: ""                     # 直接连接 MQTT 时密码可为空
+
+# Kafka 消息发送到 ThingsBoard（ThingsBoard Kafka Transport）
+thingsboard_kafka:
+  enabled: true
+  bootstrapServers: localhost:9092
+  consumerGroup: tb-mqtt-group
+  topic: mqtt_telemetry             # EMQX Kafka Bridge 发送的 Topic
+  deviceAccessTokenField: device    # 消息 JSON 中的设备 accessToken 字段
+  payloadField: telemetry           # 消息 JSON 中的 telemetry 数据字段
 
 management:
   endpoints:
