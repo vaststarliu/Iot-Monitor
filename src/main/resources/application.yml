@@ -35,9 +35,9 @@ spring:
 mqtt:
   broker: tcp://localhost:1883   # EMQX 宿主机访问
   topic: v1/devices/me/telemetry
-  clientId: springboot-producer
-  username: admin                      # EMQX 允许匿名访问
-  password: Vast314&Star159$
+  clientId: emqx-client
+  username:                       # EMQX 允许匿名访问
+  password:
 
 thingsboard:
   mqtt:
