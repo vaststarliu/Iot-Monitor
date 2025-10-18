@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Random;
 
-import com.example.mqttdemo.config.Idempotent;
+import com.example.mqttdemo.annotation.Idempotent;
 
 @Service
 public class MqttPublisher {
