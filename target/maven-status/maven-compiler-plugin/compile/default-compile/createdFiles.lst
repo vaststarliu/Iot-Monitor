@@ -11,6 +11,7 @@ com/example/mqttdemo/aspect/IdempotentAspect.class
 com/example/mqttdemo/service/ThingsBoardPublisher.class
 com/example/mqttdemo/web/MessageController.class
 com/example/mqttdemo/service/MqttListenerService.class
+com/example/mqttdemo/config/RedissonConfig.class
 com/example/mqttdemo/service/KafkaConsumerService.class
 com/example/mqttdemo/config/HealthCheckConfig.class
 com/example/mqttdemo/exception/IdempotentException.class

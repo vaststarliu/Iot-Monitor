@@ -16,6 +16,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.util.concurrent.TimeUnit;
+import java.util.UUID;
 
 @Aspect
 @Component
@@ -39,25 +40,21 @@ public class IdempotentAspect {
         Idempotent idempotent = method.getAnnotation(Idempotent.class);
 
         String key;
-        if (idempotent.requiresWebContext()) {
-            // 尝试获取当前请求属性；在非 Web 线程中可能为 null
-            RequestAttributes attrs = RequestContextHolder.getRequestAttributes();
-            if (attrs instanceof ServletRequestAttributes) {
-                HttpServletRequest request = ((ServletRequestAttributes) attrs).getRequest();
-                key = idempotent.prefix() + this.keyGenerator.generateKey(request, method, point.getArgs());
-            } else {
-                // 无可用的 HttpServletRequest，回退到基于方法名和参数的 key（适用于调度/消息线程）
-                key = idempotent.prefix() + method.getName() + ":" + generateKeyFromArgs(point.getArgs());
-            }
-        } else {
-            // 对于非Web上下文，使用方法名和参数生成key
-            key = idempotent.prefix() + method.getName() + ":" + generateKeyFromArgs(point.getArgs());
+        // safe get request attributes - may be null in scheduled/message threads
+        RequestAttributes attrs = RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = null;
+        if (attrs instanceof ServletRequestAttributes) {
+            request = ((ServletRequestAttributes) attrs).getRequest();
         }
 
-        // 尝试在Redis中设置键
-        Boolean isAbsent = redisTemplate.opsForValue().setIfAbsent(key, "1", idempotent.expireSeconds(), TimeUnit.SECONDS);
+        // Delegate key generation to the keyGenerator for both web and non-web contexts
+        key = idempotent.prefix() + this.keyGenerator.generateKey(request, method, point.getArgs());
 
-        if (Boolean.FALSE.equals(isAbsent)) {
+        // 使用唯一 value 来表示锁的持有者，确保释放时不会删除别人的锁
+        String lockValue = UUID.randomUUID().toString();
+        Boolean locked = redisTemplate.opsForValue().setIfAbsent(key, lockValue, idempotent.expireSeconds(), TimeUnit.SECONDS);
+
+        if (Boolean.FALSE.equals(locked)) {
             throw new IdempotentException("重复请求，请稍后重试");
         }
 
@@ -65,22 +62,29 @@ public class IdempotentAspect {
             // 执行原方法
             return point.proceed();
         } catch (Exception e) {
-            // 如果执行过程中出现异常，删除幂等键
-            redisTemplate.delete(key);
+            // 如果执行过程中出现异常，也尝试安全地释放锁（仅在 value 匹配时删除）
+            releaseLockSafely(key, lockValue);
             throw e;
+        } finally {
+            // 正常路径也安全释放锁
+            releaseLockSafely(key, lockValue);
         }
     }
 
-    private String generateKeyFromArgs(Object[] args) {
-        if (args == null || args.length == 0) {
-            return "noargs";
+    private void releaseLockSafely(String key, String value) {
+        // Lua 脚本：只有当 key 的 value 与 ARGV[1] 相等时才删除
+        String script = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
+        try {
+            redisTemplate.execute((org.springframework.data.redis.core.RedisCallback<Long>) connection -> {
+                byte[] keyBytes = redisTemplate.getStringSerializer().serialize(key);
+                byte[] valueBytes = redisTemplate.getStringSerializer().serialize(value);
+                Object res = connection.eval(script.getBytes(), org.springframework.data.redis.connection.ReturnType.INTEGER, 1, keyBytes, valueBytes);
+                return (res instanceof Long) ? (Long) res : 0L;
+            });
+        } catch (Exception ex) {
+            // 释放锁失败不要影响主流程，记录可在未来加入日志
         }
-        StringBuilder sb = new StringBuilder();
-        for (Object arg : args) {
-            if (arg != null) {
-                sb.append(arg.toString()).append(":");
-            }
-        }
-        return sb.toString();
     }
+
+    // key generation delegated to DefaultIdempotentKeyGenerator
 }

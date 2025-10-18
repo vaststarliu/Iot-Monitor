@@ -1,26 +1,27 @@
 version: "3.8"
 services:
   zookeeper:
-    image: wurstmeister/zookeeper
-    container_name: zookeeper
+    image: bitnami/zookeeper:latest
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
     ports:
       - "2181:2181"
 
   kafka:
-    image: bitnami/kafka:3.6
-    container_name: kafka
-    ports:
-      - "9092:9092"
+    image: bitnami/kafka:latest
     environment:
       - KAFKA_CFG_PROCESS_ROLES=broker,controller
       - KAFKA_CFG_NODE_ID=1
-      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@localhost:9093
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
-      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
       - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
-      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
       - ALLOW_PLAINTEXT_LISTENER=yes
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+
 
   postgres:
     image: postgres:15
@@ -42,17 +43,22 @@ services:
     image: thingsboard/tb-postgres:latest
     container_name: thingsboard
     environment:
-      TB_QUEUE_TYPE: kafka  # 修改这里
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/thingsboard
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
-      TB_KAFKA_SERVERS: kafka:9092  # 添加这行
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/thingsboard
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - TB_QUEUE_TYPE=kafka
+      - TB_KAFKA_SERVERS=kafka:9092
+      - TB_MQTT_BROKER=tcp://mqtt:1883
+      - TB_MQTT_ACCESS_TOKEN=ioilhlmed5t9stssc4fa
+      - TB_HTTP_BIND_PORT=8080
+      - TB_PROMETHEUS_ENABLED=true
     depends_on:
+      - kafka
       - postgres
-      - kafka  # 确保也依赖于kafka
     ports:
-      - "8081:9090"
-      - "1884:1883"
+      - "8686:8080"
+      - "1880:1880" # optional for dashboard
+      - "9696:9090" # Prometheus
 
   emqx:
     image: emqx/emqx:5.5.1

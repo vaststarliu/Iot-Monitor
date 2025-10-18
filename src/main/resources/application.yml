@@ -31,15 +31,18 @@ spring:
       database: 0
       timeout: 10000
 mqtt:
-  broker: tcp://${MQTT_BROKER:localhost}:1885
+  broker: tcp://${MQTT_BROKER:localhost}:1883
   topic: v1/devices/me/telemetry
   username: admin
-  password: public
+  password: admin
   clientId: springboot-producer
 
 thingsboard:
+  kafka:
+    bootstrap:
+      servers: iot-monitor-kafka-1:9092
   broker: tcp://${THINGSBOARD_BROKER:localhost}:1884
-  accessToken: ioilhlmed5t9stssc4fa
+  accessToken: kTrPFmCUDVnNgVrTZUXD
   topic: v1/devices/me/telemetry
 management:
   endpoints:

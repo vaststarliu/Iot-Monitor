@@ -35,7 +35,8 @@ public class MqttPublisher {
     }
 
     @Scheduled(fixedRate = 5000)
-    @Idempotent
+    // 调度任务不依赖 HTTP 请求上下文，且希望按周期执行，设置短的过期时间以避免被长时间阻塞
+    @Idempotent(expireSeconds = 1, requiresWebContext = false)
     public void publishTelemetry() {
         try {
             double temp = 20 + random.nextDouble() * 10;

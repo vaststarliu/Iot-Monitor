@@ -8,6 +8,7 @@
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/config/WebMvcConfig.java
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/config/RedisConfig.java
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/MqttPublisher.java
+/Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/config/RedissonConfig.java
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/IdempotentKeyGenerator.java
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/service/impl/DefaultIdempotentKeyGenerator.java
 /Volumes/WestData/workdata/project/iot-monitor/src/main/java/com/example/mqttdemo/exception/IdempotentException.java
