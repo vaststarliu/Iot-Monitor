@@ -1,5 +1,6 @@
 package com.example.mqttdemo.service;
 
+import com.example.mqttdemo.annotation.Idempotent;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.springframework.beans.factory.annotation.Value;
@@ -7,8 +8,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.Random;
-
-import com.example.mqttdemo.annotation.Idempotent;
 
 @Service
 public class MqttPublisher {

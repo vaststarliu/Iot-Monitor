@@ -26,11 +26,11 @@ public class MqttListenerService {
     private static final Logger log = LoggerFactory.getLogger(MqttListenerService.class);
 
     // MQTT 配置
-    private static final String MQTT_BROKER = "tcp://localhost:1885";
+    private static final String MQTT_BROKER = "tcp://localhost:1883";
     private static final String MQTT_CLIENT_ID = "springboot-consumer";
     private static final String MQTT_TOPIC = "v1/devices/me/telemetry";
     private static final String MQTT_USERNAME = "admin";
-    private static final String MQTT_PASSWORD = "publc";
+    private static final String MQTT_PASSWORD = "Vast314&Star159$";
 
     private MqttClient client;
 
@@ -45,13 +45,19 @@ public class MqttListenerService {
         log.info("Micrometer Gauge device_temperature_celsius 已注册");
     }
 
+
     @PostConstruct
     public void init() {
         try {
+            Thread.sleep(3000); // 延迟 3 秒再连接 MQTT
             client = new MqttClient(MQTT_BROKER, MQTT_CLIENT_ID, new MemoryPersistence());
             MqttConnectOptions options = new MqttConnectOptions();
-            options.setUserName(MQTT_USERNAME);
-            options.setPassword(MQTT_PASSWORD.toCharArray());
+            if (MQTT_USERNAME != null && !MQTT_USERNAME.isEmpty()) {
+                options.setUserName(MQTT_USERNAME);
+            }
+            if (MQTT_PASSWORD != null && !MQTT_PASSWORD.isEmpty()) {
+                options.setPassword(MQTT_PASSWORD.toCharArray());
+            }
             options.setAutomaticReconnect(true);
             options.setCleanSession(true);
 

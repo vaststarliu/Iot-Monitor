@@ -1,14 +1,15 @@
 server:
-  port: 5959
+  port: 6969
   address: 0.0.0.0
+
 spring:
   application:
     name: mqtt-demo
   metrics:
     export:
-          prometheus:
-            enabled: true
-  # Kafka配置
+      prometheus:
+        enabled: true
+
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -23,27 +24,30 @@ spring:
       enable-auto-commit: false
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-  # Redis配置
+
   data:
     redis:
       host: localhost
       port: 6379
       database: 0
       timeout: 10000
+
 mqtt:
-  broker: tcp://${MQTT_BROKER:localhost}:1883
+  # 重点修改：本地访问 docker 内 EMQX 用 localhost
+  broker: tcp://localhost:1883
   topic: v1/devices/me/telemetry
-  username: admin
-  password: admin
   clientId: springboot-producer
+  username:
+  password:
 
 thingsboard:
   kafka:
     bootstrap:
-      servers: iot-monitor-kafka-1:9092
-  broker: tcp://${THINGSBOARD_BROKER:localhost}:1884
-  accessToken: kTrPFmCUDVnNgVrTZUXD
+      servers: localhost:9092
+  broker: tcp://localhost:1883
+  accessToken: 4f2iahje1iuqf49h0jjr
   topic: v1/devices/me/telemetry
+
 management:
   endpoints:
     web:
