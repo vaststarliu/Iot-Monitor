@@ -109,3 +109,51 @@ services:
     image: grafana/grafana:latest
     ports:
       - "3000:3000"
+
+  # 以下为可选服务，用于监控和调试
+  # ===================== Elasticsearch =====================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.15
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+      - xpack.security.enabled=false
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    restart: always
+
+  # ===================== SkyWalking OAP =====================
+  oap:
+    image: apache/skywalking-oap-server:9.7.0
+    container_name: oap
+    depends_on:
+      - elasticsearch
+    environment:
+      SW_STORAGE: elasticsearch
+      SW_STORAGE_ES_CLUSTER_NODES: elasticsearch:9200
+      JAVA_OPTS: "-Xms1g -Xmx1g"
+    ports:
+      - "11800:11800"  # gRPC for agent
+      - "12800:12800"  # REST API
+    restart: always
+
+  # ===================== SkyWalking UI =====================
+  skywalking-ui:
+    image: apache/skywalking-ui:9.7.0
+    container_name: skywalking-ui
+    depends_on:
+      - oap
+    environment:
+      SW_OAP_ADDRESS: http://oap:12800
+    ports:
+      - "7979:8080"
+    restart: always
+
